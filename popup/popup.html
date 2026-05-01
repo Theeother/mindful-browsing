@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mindful Browsing</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <span class="logo-icon">🧘</span>
+        <span class="logo-text">Mindful Browsing</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="open-options-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Mode Toggle -->
+    <section class="mode-section">
+      <div class="mode-label">Current mode</div>
+      <div class="mode-toggle" id="mode-toggle">
+        <button class="mode-btn active" data-mode="work">🎯 Work</button>
+        <button class="mode-btn" data-mode="chill">🌊 Chill</button>
+      </div>
+      <div class="mode-desc" id="mode-desc">Strict limits — stay focused.</div>
+    </section>
+
+    <!-- Site cards -->
+    <section class="sites-section">
+      <div class="section-title">Today's usage</div>
+      <div id="sites-list">
+        <!-- Dynamically filled -->
+        <div class="loading-placeholder">Loading…</div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <span class="footer-date" id="footer-date"></span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

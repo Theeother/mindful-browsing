@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mindful Browsing — Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <div class="nav-logo">🧘 Mindful</div>
+      <ul>
+        <li class="nav-item active" data-section="sites">📋 Sites</li>
+        <li class="nav-item" data-section="modes">🎛️ Modes</li>
+        <li class="nav-item" data-section="anticheat">🔒 Anti-cheat</li>
+        <li class="nav-item" data-section="data">📊 Data</li>
+        <li class="nav-item" data-section="about">ℹ️ About</li>
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <main id="main">
+
+      <!-- Password gate (shown if password set) -->
+      <div id="password-gate" style="display:none">
+        <div class="gate-card">
+          <h2>🔒 Settings locked</h2>
+          <p>Enter your password to access settings.</p>
+          <input type="password" id="gate-password-input" class="text-input" placeholder="Password" />
+          <button class="btn-primary" id="gate-unlock-btn">Unlock</button>
+          <div class="error-msg" id="gate-error"></div>
+        </div>
+      </div>
+
+      <!-- Sites section -->
+      <section id="section-sites" class="content-section active">
+        <div class="section-header">
+          <h1>Site Rules</h1>
+          <button class="btn-primary" id="add-site-btn">+ Add site</button>
+        </div>
+        <p class="section-desc">
+          Configure which paths are allowed or blocked on each site,
+          session limits, and friction settings.
+        </p>
+        <div id="sites-list"></div>
+      </section>
+
+      <!-- Modes section -->
+      <section id="section-modes" class="content-section">
+        <div class="section-header"><h1>Mode Presets</h1></div>
+        <p class="section-desc">
+          Work mode applies stricter limits. Chill mode is more relaxed.
+          You can customise each site's limits per mode below.
+        </p>
+        <div id="modes-content"></div>
+      </section>
+
+      <!-- Anti-cheat section -->
+      <section id="section-anticheat" class="content-section">
+        <div class="section-header"><h1>Anti-cheat</h1></div>
+        <p class="section-desc">
+          Make it harder to impulsively disable rules. These settings apply a delay
+          before any configuration change takes effect.
+        </p>
+        <div class="settings-block">
+          <div class="setting-row">
+            <label class="setting-label">
+              Settings change cooldown
+              <span class="setting-hint">How long before new settings take effect</span>
+            </label>
+            <div class="setting-control">
+              <select class="select-input" id="cooldown-select">
+                <option value="0">Instant (no cooldown)</option>
+                <option value="60">1 minute</option>
+                <option value="300" selected>5 minutes</option>
+                <option value="900">15 minutes</option>
+                <option value="3600">1 hour</option>
+                <option value="86400">24 hours</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label class="setting-label">
+              Settings password
+              <span class="setting-hint">Require a password to change settings</span>
+            </label>
+            <div class="setting-control">
+              <button class="btn-secondary" id="set-password-btn">Set password</button>
+              <button class="btn-danger" id="remove-password-btn" style="display:none">Remove password</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Password modal -->
+        <div id="password-modal" class="modal" style="display:none">
+          <div class="modal-card">
+            <h3>Set password</h3>
+            <input type="password" id="new-password-input" class="text-input" placeholder="New password" />
+            <input type="password" id="confirm-password-input" class="text-input" placeholder="Confirm password" style="margin-top:8px" />
+            <div class="error-msg" id="password-error"></div>
+            <div class="modal-btns">
+              <button class="btn-secondary" id="cancel-password-btn">Cancel</button>
+              <button class="btn-primary" id="confirm-password-btn">Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data section -->
+      <section id="section-data" class="content-section">
+        <div class="section-header"><h1>Data &amp; Export</h1></div>
+        <p class="section-desc">Export your usage data or config, or reset everything.</p>
+        <div class="settings-block">
+          <div class="action-row">
+            <div>
+              <strong>Export configuration</strong>
+              <div class="setting-hint">Save your rules to a JSON file for backup.</div>
+            </div>
+            <button class="btn-secondary" id="export-config-btn">Export</button>
+          </div>
+          <div class="action-row">
+            <div>
+              <strong>Import configuration</strong>
+              <div class="setting-hint">Restore rules from a previously exported file.</div>
+            </div>
+            <button class="btn-secondary" id="import-config-btn">Import</button>
+            <input type="file" id="import-file" accept=".json" style="display:none" />
+          </div>
+          <div class="action-row">
+            <div>
+              <strong>Export usage stats</strong>
+              <div class="setting-hint">Download your full session history as JSON.</div>
+            </div>
+            <button class="btn-secondary" id="export-stats-btn">Export stats</button>
+          </div>
+          <div class="action-row danger">
+            <div>
+              <strong>Reset all data</strong>
+              <div class="setting-hint">Wipes all settings and statistics. Irreversible.</div>
+            </div>
+            <button class="btn-danger" id="reset-all-btn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About section -->
+      <section id="section-about" class="content-section">
+        <div class="section-header"><h1>About</h1></div>
+        <div class="about-card">
+          <div class="about-icon">🧘</div>
+          <h2>Mindful Browsing</h2>
+          <p class="version">v1.0.0</p>
+          <p>
+            A personal Chrome extension to help you use social media and
+            distracting sites <em>intentionally</em> — not by blocking them,
+            but by adding structured access, friction, and awareness.
+          </p>
+          <div class="about-features">
+            <div class="feature">🎯 Path-level access control</div>
+            <div class="feature">⏱️ Session-based limits</div>
+            <div class="feature">🧠 Intent gate before each visit</div>
+            <div class="feature">👁️ Element blocking (hide feed, reels, etc.)</div>
+            <div class="feature">🔒 Anti-cheat settings protection</div>
+            <div class="feature">📊 Usage tracking dashboard</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Save bar -->
+      <div id="save-bar" class="save-bar">
+        <span id="save-status"></span>
+        <button class="btn-primary" id="save-btn">Save changes</button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Site editor modal -->
+  <div id="site-modal" class="modal" style="display:none">
+    <div class="modal-card wide">
+      <h3 id="modal-title">Configure site</h3>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="basic">Basic</button>
+        <button class="tab-btn" data-tab="paths">Path rules</button>
+        <button class="tab-btn" data-tab="elements">Element blocking</button>
+        <button class="tab-btn" data-tab="session">Session limits</button>
+        <button class="tab-btn" data-tab="friction">Friction</button>
+      </div>
+
+      <!-- Basic tab -->
+      <div class="tab-pane active" id="tab-basic">
+        <div class="field">
+          <label>Domain (e.g. instagram.com)</label>
+          <input type="text" class="text-input" id="site-domain" placeholder="instagram.com" />
+        </div>
+        <div class="field">
+          <label>Display name</label>
+          <input type="text" class="text-input" id="site-name" placeholder="Instagram" />
+        </div>
+        <div class="field">
+          <label>Redirect blocked paths to</label>
+          <input type="text" class="text-input" id="site-redirect" placeholder="/direct/inbox/" />
+        </div>
+        <div class="field toggle-field">
+          <label>Enable rules for this site</label>
+          <label class="toggle">
+            <input type="checkbox" id="site-enabled" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Paths tab -->
+      <div class="tab-pane" id="tab-paths">
+        <p class="field-hint">
+          Rules are evaluated top-to-bottom. First match wins.<br>
+          Use <code>*</code> as a wildcard. E.g. <code>/direct/*</code>
+        </p>
+        <div id="path-rules-list"></div>
+        <button class="btn-secondary" id="add-rule-btn" style="margin-top:10px">+ Add rule</button>
+      </div>
+
+      <!-- Elements tab -->
+      <div class="tab-pane" id="tab-elements">
+        <p class="field-hint">
+          Elements to hide on this site. Applied via CSS injection.
+        </p>
+        <div id="element-blocking-list"></div>
+      </div>
+
+      <!-- Session tab -->
+      <div class="tab-pane" id="tab-session">
+        <div class="field">
+          <label>Max sessions per day (Work mode)</label>
+          <input type="number" class="text-input narrow" id="work-max-sessions" min="1" max="50" value="3" />
+        </div>
+        <div class="field">
+          <label>Max session duration — Work mode (seconds)</label>
+          <input type="number" class="text-input narrow" id="work-max-duration" min="30" value="180" />
+          <span class="field-hint-inline">= <span id="work-duration-label">3 min</span></span>
+        </div>
+        <div class="field">
+          <label>Cooldown between sessions — Work mode (seconds)</label>
+          <input type="number" class="text-input narrow" id="work-cooldown" min="0" value="3600" />
+          <span class="field-hint-inline">= <span id="work-cooldown-label">60 min</span></span>
+        </div>
+        <hr class="divider" />
+        <div class="field">
+          <label>Max sessions per day (Chill mode)</label>
+          <input type="number" class="text-input narrow" id="chill-max-sessions" min="1" max="50" value="10" />
+        </div>
+        <div class="field">
+          <label>Max session duration — Chill mode (seconds)</label>
+          <input type="number" class="text-input narrow" id="chill-max-duration" min="30" value="600" />
+          <span class="field-hint-inline">= <span id="chill-duration-label">10 min</span></span>
+        </div>
+        <div class="field">
+          <label>Cooldown between sessions — Chill mode (seconds)</label>
+          <input type="number" class="text-input narrow" id="chill-cooldown" min="0" value="600" />
+          <span class="field-hint-inline">= <span id="chill-cooldown-label">10 min</span></span>
+        </div>
+        <hr class="divider" />
+        <div class="field">
+          <label>Emergency access uses per day</label>
+          <input type="number" class="text-input narrow" id="emergency-uses" min="0" max="10" value="2" />
+        </div>
+        <div class="field">
+          <label>Emergency access duration (seconds)</label>
+          <input type="number" class="text-input narrow" id="emergency-duration" min="60" value="600" />
+          <span class="field-hint-inline">= <span id="emergency-duration-label">10 min</span></span>
+        </div>
+      </div>
+
+      <!-- Friction tab -->
+      <div class="tab-pane" id="tab-friction">
+        <div class="field toggle-field">
+          <label>Enable friction</label>
+          <label class="toggle">
+            <input type="checkbox" id="friction-enabled" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="field toggle-field">
+          <label>Show intent gate (ask why you're here)</label>
+          <label class="toggle">
+            <input type="checkbox" id="friction-intent-gate" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="field">
+          <label>Delay before access (seconds, 0 = none)</label>
+          <input type="number" class="text-input narrow" id="friction-delay" min="0" max="60" value="5" />
+        </div>
+        <div class="field toggle-field">
+          <label>Require confirmation phrase</label>
+          <label class="toggle">
+            <input type="checkbox" id="friction-require-phrase" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="field">
+          <label>Confirmation phrase</label>
+          <input type="text" class="text-input" id="friction-phrase" value="I am being intentional" />
+        </div>
+        <div class="field toggle-field">
+          <label>Show usage stats in gate</label>
+          <label class="toggle">
+            <input type="checkbox" id="friction-show-stats" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-btns">
+        <button class="btn-danger-sm" id="delete-site-btn" style="margin-right:auto">Delete site</button>
+        <button class="btn-secondary" id="modal-cancel-btn">Cancel</button>
+        <button class="btn-primary" id="modal-save-btn">Save site</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
